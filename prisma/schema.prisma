@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum UserRole {
+  MEMBER
+  ADMIN
+  MANAGER
+  SUPPORT
+}
+
+enum ThemePreference {
+  SYSTEM
+  LIGHT
+  DARK
+}
+
+model User {
+  id         String     @id @default(cuid())
+  authUserId String     @unique
+  email      String     @unique
+  displayName String
+  status     UserStatus @default(ACTIVE)
+  roles      UserRole[] @default([MEMBER])
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  deletedAt  DateTime?
+
+  profile     UserProfile?
+  preferences UserPreference?
+  addresses   UserAddress[]
+
+  @@index([authUserId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model UserProfile {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  firstName   String?
+  lastName    String?
+  displayName String?
+  avatarUrl   String?
+  phoneNumber String?
+  birthDate   DateTime?
+  bio         String?
+  locale      String?
+  timezone    String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserPreference {
+  id              String          @id @default(cuid())
+  userId          String          @unique
+  theme           ThemePreference @default(SYSTEM)
+  marketingEmails Boolean         @default(false)
+  productUpdates  Boolean         @default(true)
+  securityAlerts  Boolean         @default(true)
+  language        String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserAddress {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  label      String?
+  line1      String
+  line2      String?
+  city       String?
+  state      String?
+  postalCode String?
+  country    String
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}

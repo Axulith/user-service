@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package users.v1;
+
+service UsersService {
+  rpc GetUserByAuthId(GetUserByAuthIdRequest) returns (GetUserByAuthIdResponse);
+  rpc CreateUserByAuthId(CreateUserByAuthIdRequest)
+      returns (CreateUserByAuthIdResponse);
+  rpc UpsertUserByAuthId(UpsertUserByAuthIdRequest)
+      returns (UpsertUserByAuthIdResponse);
+  rpc UpdateUserByAuthId(UpdateUserByAuthIdRequest)
+      returns (UpdateUserByAuthIdResponse);
+  rpc RemoveUserByAuthId(RemoveUserByAuthIdRequest)
+      returns (RemoveUserByAuthIdResponse);
+}
+
+message GetUserByAuthIdRequest {
+  string auth_user_id = 1;
+}
+
+message GetUserByAuthIdResponse {
+  bool found = 1;
+  User user = 2;
+}
+
+message CreateUserByAuthIdRequest {
+  string auth_user_id = 1;
+  string email = 2;
+  string display_name = 3;
+  repeated string roles = 4;
+}
+
+message CreateUserByAuthIdResponse {
+  bool success = 1;
+  string error = 2;
+  User user = 3;
+}
+
+message UpsertUserByAuthIdRequest {
+  string auth_user_id = 1;
+  string email = 2;
+  string display_name = 3;
+  repeated string roles = 4;
+}
+
+message UpsertUserByAuthIdResponse {
+  User user = 1;
+}
+
+message UpdateUserByAuthIdRequest {
+  string auth_user_id = 1;
+  optional string email = 2;
+  optional string display_name = 3;
+  repeated string roles = 4;
+  bool update_roles = 5;
+}
+
+message UpdateUserByAuthIdResponse {
+  bool success = 1;
+  string error = 2;
+  User user = 3;
+}
+
+message RemoveUserByAuthIdRequest {
+  string auth_user_id = 1;
+}
+
+message RemoveUserByAuthIdResponse {
+  bool success = 1;
+  string error = 2;
+  User user = 3;
+}
+
+message User {
+  string id = 1;
+  string auth_user_id = 2;
+  string email = 3;
+  string display_name = 4;
+  string status = 5;
+  repeated string roles = 6;
+}
